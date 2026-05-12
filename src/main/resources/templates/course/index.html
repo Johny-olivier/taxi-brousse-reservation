@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <title>Liste des courses</title>
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body>
+
+<div th:replace="fragments/sidebar :: sidebar"></div>
+
+<div class="content">
+
+    <h2>Courses</h2>
+
+    <p>
+        <a th:href="@{/courses/form}">+ Nouvelle course</a>
+    </p>
+
+    <table border="1" cellpadding="8" cellspacing="0"
+           style="border-collapse:collapse;width:100%;max-width:1000px;">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Date départ</th>
+            <th>Trajet</th>
+            <th>Chauffeur</th>
+            <th>Véhicule</th>
+            <th>Statut</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${courses}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${#temporals.format(c.dateDepart, 'yyyy-MM-dd HH:mm')}"></td>
+
+            <td th:text="${c.trajet != null ? (c.trajet.gareDepart.nom + ' → ' + c.trajet.gareArrivee.nom) : '-'}"></td>
+            <td th:text="${c.chauffeur != null ? (c.chauffeur.nom + ' ' + c.chauffeur.prenom) : '-'}"></td>
+            <td th:text="${c.vehicule != null ? c.vehicule.immatriculation : '-'}"></td>
+
+            <td th:text="${c.statut != null ? c.statut : '-'}"></td>
+            <td>
+                <!-- Bouton actif -->
+                <a th:if="${c.statut != 'arrivee' and c.statut != 'annulee'}"
+                th:href="@{|/courses/${c.id}/edit|}">
+                    Modifier
+                </a>
+
+                <!-- Bouton désactivé -->
+                <span th:if="${c.statut == 'arrivee' or c.statut == 'annulee'}"
+                    style="color:gray;cursor:not-allowed;">
+                    Modifier
+                </span>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(courses)}">
+            <td colspan="7">Aucune course.</td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

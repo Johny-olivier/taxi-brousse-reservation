@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Vente - Accueil</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('vente')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">💳 Vente / Commande</h1>
+          <div class="h-sub">Créer une commande multi-voyages et encaisser un paiement</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">🔎 Rechercher un client</h2>
+          <form method="get" th:action="@{/vente}">
+            <div class="form-row">
+              <div class="field" style="flex:1">
+                <label>Nom / prénom / téléphone</label>
+                <input class="input" name="q" th:value="${q}" placeholder="Ex: Rakoto, Marie, 034..." />
+              </div>
+              <div class="field" style="max-width:180px">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" type="submit">Rechercher</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="muted" style="margin-top:10px" th:if="${q == null || #strings.isEmpty(q)}">
+            Tape un mot clé puis clique “Rechercher”.
+          </div>
+
+          <div th:if="${clients != null && !#lists.isEmpty(clients)}" style="margin-top:12px">
+            <table class="table">
+              <thead>
+              <tr>
+                <th>Client</th>
+                <th>Téléphone</th>
+                <th>Email</th>
+                <th style="width:180px">Action</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="c : ${clients}">
+                <td>
+                  <b th:text="${c.nom + ' ' + c.prenom}">Nom Prénom</b>
+                  <div class="muted">ID: <span th:text="${c.id}">1</span></div>
+                </td>
+                <td th:text="${c.telephone}">034...</td>
+                <td th:text="${c.email != null ? c.email : '-'}">-</td>
+                <td>
+                  <form th:action="@{/vente/client/{idClient}/commande(idClient=${c.id})}" method="post">
+                    <button class="btn" type="submit">🧾 Nouvelle commande</button>
+                  </form>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="muted" style="margin-top:10px" th:if="${q != null && (clients == null || #lists.isEmpty(clients))}">
+            Aucun client trouvé.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">➕ Créer un nouveau client</h2>
+
+          <form th:action="@{/vente/client}" method="post">
+            <div class="form-row">
+              <div class="field">
+                <label>Nom</label>
+                <input class="input" name="nom" required/>
+              </div>
+              <div class="field">
+                <label>Prénom</label>
+                <input class="input" name="prenom" required/>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label>Téléphone</label>
+                <input class="input" name="telephone" required placeholder="034..." />
+              </div>
+              <div class="field">
+                <label>Email (optionnel)</label>
+                <input class="input" name="email" placeholder="email@..." />
+              </div>
+            </div>
+
+            <div class="actions" style="margin-top:14px">
+              <button class="btn btn-primary" type="submit">✅ Créer client + commande</button>
+            </div>
+          </form>
+
+          <div class="muted" style="margin-top:10px">
+            Après création, tu seras redirigé vers le panier.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

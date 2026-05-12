@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Panier</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('vente')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">🧾 Panier / Commande</h1>
+          <div class="h-sub">
+            Commande #<b th:text="${commande.id}">1</b> — Client:
+            <b th:text="${client.nom + ' ' + client.prenom}">Client</b>
+            (<span th:text="${client.telephone}">034</span>)
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn" th:href="@{/vente}">← Retour</a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+
+        <!-- COL 1 : Ajout billets -->
+        <div class="card">
+          <h2 class="card-title">➕ Ajouter des billets (multi-voyages)</h2>
+
+          <form method="get" th:action="@{/vente/commande/{id}(id=${commande.id})}">
+            <div class="form-row">
+              <div class="field" style="flex:1">
+                <label>Voyage</label>
+                <select class="input" name="idVoyage" required>
+                  <option value="" disabled th:selected="${idVoyage == null}">-- choisir un voyage --</option>
+                  <option th:each="v : ${voyages}"
+                          th:value="${v.id}"
+                          th:selected="${idVoyage != null and v.id == idVoyage}"
+                          th:text="${'Voyage #' + v.id + ' — ' +
+                                    v.trajet.gareDepart.nom + ' → ' + v.trajet.gareArrivee.nom + ' — ' +
+                                    #temporals.format(v.dateDepart, 'yyyy-MM-dd HH:mm')}">
+                    Voyage
+                  </option>
+                </select>
+              </div>
+              <div class="field" style="max-width:180px">
+                <label>&nbsp;</label>
+                <button class="btn" type="submit">Afficher places</button>
+              </div>
+            </div>
+          </form>
+
+          <div th:if="${voyageSelected != null}" style="margin-top:14px">
+            <div class="muted">
+              Véhicule:
+              <b th:text="${voyageSelected.vehicule.immatriculation}">1234TAA</b>
+              — Catégorie:
+              <b th:text="${voyageSelected.vehicule.categorie.nom}">STD</b>
+            </div>
+
+            <form th:action="@{/vente/commande/{idCommande}/ajouter(idCommande=${commande.id})}" method="post" style="margin-top:10px">
+              <input type="hidden" name="idVoyage" th:value="${voyageSelected.id}"/>
+
+              <div class="actions" style="margin-bottom:10px">
+                <button class="btn btn-primary" type="submit">🛒 Ajouter sélection au panier</button>
+                <span class="muted">Tu peux sélectionner plusieurs places.</span>
+              </div>
+
+              <table class="table">
+                <thead>
+                <tr>
+                  <th style="width:40px"></th>
+                  <th>Place</th>
+                  <th>Statut</th>
+                  <th>Prix</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${billets == null || #lists.isEmpty(billets)}">
+                  <td colspan="4" class="muted">Aucun billet trouvé pour ce voyage.</td>
+                </tr>
+
+                <tr th:each="b : ${billets}">
+                  <td>
+                    <input type="checkbox" name="idBillets"
+                           th:value="${b.id}"
+                           th:disabled="${b.statut != null and (b.statut.equalsIgnoreCase('reserve') or b.statut.equalsIgnoreCase('paye'))}"/>
+                  </td>
+                  <td>
+                    <b th:text="${b.place.numero}">1</b>
+                    <div class="muted">Code: <span th:text="${b.codeBillet}">V1...</span></div>
+                  </td>
+                  <td>
+                    <span class="badge"
+                          th:classappend="${b.statut != null and b.statut.equalsIgnoreCase('paye')} ? ' badge-green' :
+                                          (${b.statut != null and b.statut.equalsIgnoreCase('reserve')} ? ' badge-orange' : ' badge-gray')"
+                          th:text="${b.statut != null ? b.statut : 'disponible'}">
+                      disponible
+                    </span>
+                  </td>
+                  <td th:text="${b.montantTotal}">0</td>
+                </tr>
+                </tbody>
+              </table>
+            </form>
+          </div>
+        </div>
+
+        <!-- COL 2 : Panier + paiement -->
+        <div class="card">
+          <h2 class="card-title">🧺 Panier</h2>
+
+          <div class="muted" th:if="${lignes == null || #lists.isEmpty(lignes)}">
+            Panier vide. Sélectionne un voyage puis ajoute des places.
+          </div>
+
+          <div th:if="${lignes != null && !#lists.isEmpty(lignes)}">
+
+            <table class="table">
+              <thead>
+              <tr>
+                <th>Voyage</th>
+                <th>Place</th>
+                <th>Prix</th>
+                <th style="width:120px">Action</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="dc : ${lignes}">
+                <td>
+                  <b th:text="${'Voyage #' + dc.billet.voyage.id}">Voyage</b>
+                  <div class="muted"
+                       th:text="${dc.billet.voyage.trajet.gareDepart.nom + ' → ' + dc.billet.voyage.trajet.gareArrivee.nom}">
+                    Trajet
+                  </div>
+                  <div class="muted"
+                       th:text="${#temporals.format(dc.billet.voyage.dateDepart, 'yyyy-MM-dd HH:mm')}">
+                    Date
+                  </div>
+                </td>
+                <td th:text="${dc.billet.place.numero}">1</td>
+                <td th:text="${dc.billet.montantTotal}">0</td>
+                <td>
+                  <form th:action="@{/vente/commande/{idCommande}/retirer(idCommande=${commande.id})}"
+                        method="post">
+                    <input type="hidden" name="idBillet" th:value="${dc.billet.id}">
+                    <input type="hidden" name="idVoyage" th:value="${idVoyage}">
+                    <button class="btn" type="submit">🗑 Retirer</button>
+                  </form>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+
+            <div class="total-row">
+              <div class="muted">Total commande</div>
+              <div class="total-amount" th:text="${total}">0</div>
+            </div>
+
+            <hr class="sep"/>
+
+            <h3 style="margin:0 0 10px 0">💰 Paiement</h3>
+
+            <form th:action="@{/vente/commande/{idCommande}/payer(idCommande=${commande.id})}" method="post">
+              <div class="form-row">
+                <div class="field" style="max-width:220px">
+                  <label>Montant</label>
+                  <input class="input" type="number" step="0.01" min="0" name="montant" required/>
+                </div>
+                <div class="field" style="flex:1">
+                  <label>Méthode</label>
+                  <select class="input" name="idMethodePaiement" required>
+                    <option value="" disabled selected>-- choisir --</option>
+                    <option th:each="m : ${methodes}" th:value="${m.id}" th:text="${m.libelle}">Especes</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="actions" style="margin-top:12px">
+                <button class="btn btn-primary" type="submit">✅ Encaisser</button>
+              </div>
+              <div class="muted" style="margin-top:8px">
+                Si paiement complet, les billets passent en <b>paye</b>.
+              </div>
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Trajets</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('trajets_list')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">Trajets</h1>
+          <div class="h-sub">Définis les trajets entre gares (départ → arrivée)</div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" th:href="@{/trajets/form}">➕ Nouveau trajet</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <form method="get" th:action="@{/trajets}" class="actions">
+          <label style="display:flex;gap:10px;align-items:center">
+            <input type="checkbox" name="actifs" value="true" th:checked="${actifs}">
+            <span>Afficher seulement les trajets actifs</span>
+          </label>
+
+          <button class="btn" type="submit">Filtrer</button>
+          <a class="btn" th:href="@{/trajets}">Réinitialiser</a>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Départ</th>
+            <th>Arrivée</th>
+            <th>Distance (km)</th>
+            <th>Durée (min)</th>
+            <th>Actif</th>
+            <th style="width:280px">Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+
+          <tr th:if="${trajets == null or #lists.isEmpty(trajets)}">
+            <td colspan="7" class="muted">Aucun trajet.</td>
+          </tr>
+
+          <tr th:each="t : ${trajets}">
+            <td th:text="${t.id}">1</td>
+            <td th:text="${t.gareDepart != null ? t.gareDepart.nom : '-'}">-</td>
+            <td th:text="${t.gareArrivee != null ? t.gareArrivee.nom : '-'}">-</td>
+            <td th:text="${t.distanceKm != null ? t.distanceKm : '-'}">-</td>
+            <td th:text="${t.dureeEstimeeMinutes != null ? t.dureeEstimeeMinutes : '-'}">-</td>
+
+            <td>
+              <span class="badge"
+                    th:classappend="${t.active} ? ' badge-ok' : ' badge-off'"
+                    th:text="${t.active} ? 'Oui' : 'Non'">Oui</span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <a class="btn" th:href="@{/trajets/{id}/edit(id=${t.id})}">✏️ Modifier</a>
+
+                <form th:if="${t.active}" th:action="@{/trajets/{id}/desactiver(id=${t.id})}" method="post">
+                  <button class="btn" type="submit">⛔ Désactiver</button>
+                </form>
+
+                <form th:if="${!t.active}" th:action="@{/trajets/{id}/activer(id=${t.id})}" method="post">
+                  <button class="btn btn-primary" type="submit">✅ Activer</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

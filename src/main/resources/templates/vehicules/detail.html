@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Véhicule - Détail</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('vehicules_list')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">Détail véhicule</h1>
+          <div class="h-sub">
+            Immatriculation :
+            <b th:text="${vehicule.immatriculation}">-</b>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn" th:href="@{/vehicules}">← Retour</a>
+          <a class="btn" th:href="@{/vehicules/{id}/edit(id=${vehicule.id})}">✏️ Modifier</a>
+          <a class="btn" th:href="@{/vehicules/{id}/historique-statuts(id=${vehicule.id})}">📜 Statuts</a>
+          <a class="btn" th:href="@{/vehicules/{id}/historique-maintenance(id=${vehicule.id})}">🛠️ Maintenances</a>
+        </div>
+      </div>
+
+      <div class="row">
+
+        <!-- INFOS -->
+        <div class="card" style="flex:1;min-width:320px">
+          <h3 style="margin-top:0">Infos</h3>
+
+          <div><b>ID:</b> <span th:text="${vehicule.id}">1</span></div>
+
+          <div style="margin-top:6px">
+            <b>Modèle:</b>
+            <span th:text="${vehicule.vehiculeModele != null
+                ? (vehicule.vehiculeModele.marque + ' ' + vehicule.vehiculeModele.modele)
+                : '-'}">-</span>
+          </div>
+
+          <!-- ✅ conso véhicule + modèle -->
+          <div style="margin-top:10px">
+            <b>Conso véhicule:</b>
+            <span th:text="${vehicule.consommationL100km != null
+                ? vehicule.consommationL100km + ' L/100km'
+                : '-'}">-</span>
+          </div>
+
+          <div style="margin-top:6px">
+            <b>Conso modèle:</b>
+            <span th:text="${vehicule.vehiculeModele != null && vehicule.vehiculeModele.consommationL100km != null
+                ? vehicule.vehiculeModele.consommationL100km + ' L/100km'
+                : '-'}">-</span>
+          </div>
+
+          <div class="muted" style="margin-top:10px">
+            Astuce : si la conso véhicule est vide, tu peux utiliser la conso du modèle comme valeur par défaut.
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="card" style="flex:1;min-width:320px">
+          <h3 style="margin-top:0">Actions</h3>
+
+          <div class="actions" style="margin-bottom:12px">
+            <form th:action="@{/vehicules/{id}/activer(id=${vehicule.id})}" method="post">
+              <button class="btn btn-primary" type="submit">✅ Activer</button>
+            </form>
+            <form th:action="@{/vehicules/{id}/panne(id=${vehicule.id})}" method="post">
+              <button class="btn" type="submit">⚠️ Mettre en panne</button>
+            </form>
+          </div>
+
+          <h3>Mettre en maintenance</h3>
+          <form th:action="@{/vehicules/{id}/maintenance(id=${vehicule.id})}" method="post">
+            <div class="form-row">
+              <div class="field">
+                <label>Description</label>
+                <input class="input" name="description" type="text" placeholder="Ex: Vidange + filtre" required/>
+              </div>
+              <div class="field">
+                <label>Coût</label>
+                <input class="input" name="cout" type="number" step="0.01" placeholder="0.00"/>
+              </div>
+              <div class="field">
+                <label>Date</label>
+                <input class="input" name="date" type="datetime-local"/>
+              </div>
+            </div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn btn-primary" type="submit">🛠️ Démarrer</button>
+            </div>
+          </form>
+
+          <h3 style="margin-top:14px">Terminer une maintenance</h3>
+          <form th:action="@{/vehicules/{id}/terminer-maintenance(id=${vehicule.id})}" method="post">
+            <div class="form-row">
+              <div class="field">
+                <label>ID maintenance</label>
+                <input class="input" name="idMaintenance" type="number" required/>
+              </div>
+              <div class="field">
+                <label>Date fin</label>
+                <input class="input" name="dateFin" type="datetime-local" required/>
+              </div>
+            </div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn" type="submit">✅ Terminer</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- PLACES -->
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin-top:0">Places</h3>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Numéro</th></tr></thead>
+          <tbody>
+          <tr th:if="${places == null or #lists.isEmpty(places)}">
+            <td colspan="2" class="muted">Aucune place.</td>
+          </tr>
+          <tr th:each="p : ${places}">
+            <td th:text="${p.id}">1</td>
+            <td th:text="${p.numero}">1</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- STATUTS (aperçu) -->
+      <div class="card" style="margin-top:14px">
+        <div class="header" style="margin:0 0 10px 0">
+          <div>
+            <h3 style="margin:0">Statuts (aperçu)</h3>
+            <div class="muted" style="font-size:13px">Derniers changements de statut</div>
+          </div>
+          <a class="btn" th:href="@{/vehicules/{id}/historique-statuts(id=${vehicule.id})}">Voir tout</a>
+        </div>
+
+        <table class="table">
+          <thead><tr><th>Date</th><th>Statut</th></tr></thead>
+          <tbody>
+          <tr th:if="${statuts == null or #lists.isEmpty(statuts)}">
+            <td colspan="2" class="muted">Aucun historique.</td>
+          </tr>
+          <tr th:each="s : ${statuts}">
+            <td th:text="${s.dateStatut != null ? #temporals.format(s.dateStatut,'dd/MM/yyyy HH:mm') : '-'}">-</td>
+            <td th:text="${s.vehiculeStatut != null ? s.vehiculeStatut.libelle : '-'}">-</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- MAINTENANCES (aperçu) -->
+      <div class="card" style="margin-top:14px">
+        <div class="header" style="margin:0 0 10px 0">
+          <div>
+            <h3 style="margin:0">Maintenances (aperçu)</h3>
+            <div class="muted" style="font-size:13px">Historique des maintenances</div>
+          </div>
+          <a class="btn" th:href="@{/vehicules/{id}/historique-maintenance(id=${vehicule.id})}">Voir tout</a>
+        </div>
+
+        <table class="table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Début</th>
+            <th>Fin</th>
+            <th>Description</th>
+            <th>Coût</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:if="${maintenances == null or #lists.isEmpty(maintenances)}">
+            <td colspan="5" class="muted">Aucune maintenance.</td>
+          </tr>
+          <tr th:each="m : ${maintenances}">
+            <td th:text="${m.id}">1</td>
+            <td th:text="${m.dateMaintenance != null ? #temporals.format(m.dateMaintenance,'dd/MM/yyyy HH:mm') : '-'}">-</td>
+            <td th:text="${m.dateFin != null ? #temporals.format(m.dateFin,'dd/MM/yyyy HH:mm') : '-'}">-</td>
+            <td th:text="${m.description != null ? m.description : '-'}">-</td>
+            <td th:text="${m.cout != null ? m.cout : '-'}">-</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

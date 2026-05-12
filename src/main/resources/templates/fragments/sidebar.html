@@ -1,0 +1,71 @@
+<div xmlns:th="http://www.thymeleaf.org"
+     th:fragment="sidebar(activeKey)"
+     class="sidebar">
+
+  <div class="brand">
+    <div class="brand-title">🚐 Taxi-Brousse</div>
+    <div class="brand-sub">Backoffice</div>
+  </div>
+
+  <nav class="nav">
+
+    <div class="nav-group">
+      <div class="nav-group-title">Véhicules</div>
+
+      <a class="nav-link"
+         th:classappend="${activeKey == 'vehicules_list'} ? ' active' : ''"
+         th:href="@{/vehicules}">
+        📋 Liste
+      </a>
+
+      <a class="nav-link"
+         th:classappend="${activeKey == 'vehicules_create'} ? ' active' : ''"
+         th:href="@{/vehicules/create}">
+        ➕ Ajout
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Trajets</div>
+
+      <a class="nav-link"
+         th:classappend="${activeKey == 'trajets_list'} ? ' active' : ''"
+         th:href="@{/trajets}">
+        📋 Liste
+      </a>
+
+      <a class="nav-link"
+         th:classappend="${activeKey == 'trajets_form'} ? ' active' : ''"
+         th:href="@{/trajets/form}">
+        ➕ Ajout
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Voyages</div>
+
+      <a class="nav-link"
+         th:classappend="${activeKey == 'voyages_list'} ? ' active' : ''"
+         th:href="@{/voyages}">
+        📋 Liste
+      </a>
+
+      <a class="nav-link"
+         th:classappend="${activeKey == 'voyages_form'} ? ' active' : ''"
+         th:href="@{/voyages/form}">
+        ➕ Ajout
+      </a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Vente</div>
+
+      <a class="nav-link"
+        th:classappend="${activeKey == 'vente'} ? ' active' : ''"
+        th:href="@{/vente}">
+        💳 Nouvelle vente
+      </a>
+    </div>
+
+  </nav>
+</div>

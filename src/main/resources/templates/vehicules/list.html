@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Véhicules - Liste</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('vehicules_list')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">Véhicules</h1>
+          <div class="h-sub">Liste des véhicules enregistrés</div>
+        </div>
+        <a class="btn btn-primary" th:href="@{/vehicules/create}">➕ Ajouter</a>
+      </div>
+
+      <div class="card">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Immatriculation</th>
+            <th>Modèle</th>
+            <th>Conso</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:if="${vehicules == null or #lists.isEmpty(vehicules)}">
+            <td colspan="6" class="muted">Aucun véhicule.</td>
+          </tr>
+
+          <tr th:each="v : ${vehicules}">
+            <td th:text="${v.id}">1</td>
+            <td th:text="${v.immatriculation}">1234 TAA</td>
+            <td th:text="${v.vehiculeModele != null ? (v.vehiculeModele.marque + ' ' + v.vehiculeModele.modele) : '-'}">-</td>
+            <td th:text="${v.consommationL100km != null ? v.consommationL100km + ' L/100km' : '-'}">-</td>
+            <td>
+              <a class="btn" th:href="@{/vehicules/{id}(id=${v.id})}">Voir</a>
+              <a class="btn" th:href="@{/vehicules/{id}/edit(id=${v.id})}">Modifier</a>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

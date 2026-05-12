@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <title th:text="${mode == 'edit' ? 'Modifier une course' : 'Créer une course'}">Course</title>
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body>
+
+<div th:replace="fragments/sidebar :: sidebar"></div>
+
+<div class="content">
+
+    <h2 th:text="${mode == 'edit' ? 'Modifier une course' : 'Créer une course'}">Créer une course</h2>
+
+    <div th:if="${error}" style="padding:10px;background:#ffe6e6;border:1px solid #ffb3b3;margin:10px 0;">
+        <strong>Erreur :</strong> <span th:text="${error}"></span>
+    </div>
+
+    <p th:if="${mode == 'edit' and (course.statut == 'arrivee' or course.statut == 'annulee')}"
+    style="color:red;">
+        Cette course est terminée et ne peut plus être modifiée.
+    </p>
+
+    <p th:if="${mode == 'edit'}">
+        <strong>ID :</strong> <span th:text="${course.id}"></span><br>
+        <span th:if="${dejaPartie}">
+            Course déjà partie → seul le <b>statut</b> est modifiable.
+        </span>
+        <span th:if="${!dejaPartie}">
+            Course à venir → tous les champs sont modifiables.
+        </span>
+    </p>
+
+    <form th:action="${mode == 'edit'} ? @{|/courses/${course.id}|} : @{/courses}"
+          method="post"
+          style="display:grid;gap:12px;max-width:520px;">
+
+        <div>
+            <label>Date départ</label><br>
+            <input type="datetime-local" name="dateDepart"
+                   th:value="${mode == 'edit' ? #temporals.format(course.dateDepart, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                   th:disabled="${mode == 'edit' and dejaPartie}"
+                   th:required="${mode != 'edit' or !dejaPartie}">
+        </div>
+
+        <div>
+            <label>Chauffeur</label><br>
+            <select name="idChauffeur"
+                    th:disabled="${mode == 'edit' and dejaPartie}"
+                    th:required="${mode != 'edit' or !dejaPartie}">
+                <option value="" disabled th:selected="${mode != 'edit'}">-- Choisir --</option>
+
+                <option th:each="c : ${chauffeurs}"
+                        th:value="${c.id}"
+                        th:selected="${mode == 'edit' and course.chauffeur != null and c.id == course.chauffeur.id}"
+                        th:text="${c.nom + ' ' + c.prenom}">
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label>Véhicule</label><br>
+            <select name="idVehicule"
+                    th:disabled="${mode == 'edit' and dejaPartie}"
+                    th:required="${mode != 'edit' or !dejaPartie}">
+                <option value="" disabled th:selected="${mode != 'edit'}">-- Choisir --</option>
+
+                <option th:each="v : ${vehicules}"
+                        th:value="${v.id}"
+                        th:selected="${mode == 'edit' and course.vehicule != null and v.id == course.vehicule.id}"
+                        th:text="${v.immatriculation + ' - ' + (v.modele != null ? v.modele : '')}">
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label>Trajet</label><br>
+            <select name="idTrajet"
+                    th:disabled="${mode == 'edit' and dejaPartie}"
+                    th:required="${mode != 'edit' or !dejaPartie}">
+                <option value="" disabled th:selected="${mode != 'edit'}">-- Choisir --</option>
+
+                <option th:each="t : ${trajets}"
+                        th:value="${t.id}"
+                        th:selected="${mode == 'edit' and course.trajet != null and t.id == course.trajet.id}"
+                        th:text="${t.gareDepart.nom + ' → ' + t.gareArrivee.nom}">
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label>Statut</label><br>
+            <select name="idCourseStatut" required>
+                <option value="" disabled th:selected="${mode != 'edit'}">-- Choisir --</option>
+
+                <option th:each="s : ${statuts}"
+                        th:value="${s.id}"
+                        th:text="${s.libelle}"
+                        th:selected="${mode == 'edit' and course.statut != null and s.libelle.equalsIgnoreCase(course.statut)}">
+                </option>
+            </select>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" th:text="${mode == 'edit'} ? 'Mettre à jour' : 'Enregistrer'">Enregistrer</button>
+            <a th:href="@{/courses}" th:text="${mode == 'edit'} ? 'Retour' : 'Annuler'">Annuler</a>
+        </div>
+    </form>
+
+</div>
+
+</body>
+</html>

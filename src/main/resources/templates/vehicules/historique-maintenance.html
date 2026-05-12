@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Historique maintenance</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('vehicules_list')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">Historique des maintenances</h1>
+          <div class="h-sub">Véhicule #<span th:text="${vehiculeId}">1</span></div>
+        </div>
+        <div class="actions">
+          <a class="btn" th:href="@{/vehicules/{id}(id=${vehiculeId})}">← Retour détail</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Début</th>
+            <th>Fin</th>
+            <th>Description</th>
+            <th>Coût</th>
+          </tr>
+          </thead>
+          <tbody>
+
+          <tr th:if="${maintenances == null or #lists.isEmpty(maintenances)}">
+            <td colspan="5" class="muted">Aucune maintenance.</td>
+          </tr>
+
+          <tr th:each="m : ${maintenances}">
+            <td th:text="${m.id}">1</td>
+
+            <td th:text="${m.dateMaintenance != null
+                ? #temporals.format(m.dateMaintenance,'dd/MM/yyyy HH:mm')
+                : '-'}">-</td>
+
+            <td th:text="${m.dateFin != null
+                ? #temporals.format(m.dateFin,'dd/MM/yyyy HH:mm')
+                : '-'}">-</td>
+
+            <td th:text="${m.description != null ? m.description : '-'}">-</td>
+
+            <td th:text="${m.cout != null ? m.cout : '-'}">-</td>
+          </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

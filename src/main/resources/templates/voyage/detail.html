@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Détail voyage</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('voyages_list')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">Détail voyage</h1>
+          <div class="h-sub">
+            Voyage <b th:text="${voyage.id}">1</b> • départ
+            <b th:text="${voyage.dateDepart}">2026-01-16T08:00</b>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn" th:href="@{/voyages}">← Retour</a>
+          <a class="btn" th:href="@{/voyages/{id}/edit(id=${voyage.id})}">✏️ Modifier</a>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+
+        <!-- VOITURE / TRAJET -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.7px">Trajet</div>
+              <div style="font-size:18px;font-weight:800;margin-top:6px">
+                <span th:text="${voyage.trajet.gareDepart.nom}">Depart</span>
+                <span class="muted">→</span>
+                <span th:text="${voyage.trajet.gareArrivee.nom}">Arrivee</span>
+              </div>
+              <div class="muted" style="margin-top:6px">
+                <span th:text="${voyage.trajet.distanceKm}">0</span> km •
+                <span th:text="${voyage.trajet.dureeEstimeeMinutes}">0</span> min
+              </div>
+            </div>
+
+            <div>
+              <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.7px">Statut</div>
+              <div style="margin-top:8px">
+                <span class="badge badge-info"
+                      th:text="${voyage.voyageStatut != null ? voyage.voyageStatut.libelle : '-'}">planifie</span>
+              </div>
+            </div>
+          </div>
+
+          <hr/>
+
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.7px">Chauffeur</div>
+              <div style="font-weight:800;margin-top:6px"
+                   th:text="${voyage.chauffeur.nom + ' ' + voyage.chauffeur.prenom}">Nom Prenom</div>
+              <div class="muted" th:text="${voyage.chauffeur.telephone}">tel</div>
+            </div>
+
+            <div>
+              <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.7px">Véhicule</div>
+              <div style="font-weight:800;margin-top:6px"
+                   th:text="${voyage.vehicule.immatriculation}">1234TAA</div>
+              <div class="muted" style="font-size:12px;margin-top:4px">
+                <!-- Affichage des catégories des places liées aux billets -->
+                <span th:text="${!#lists.isEmpty(categoriesVoyage) 
+                               ? #strings.listJoin(categoriesVoyage, ', ') 
+                               : '-'}">Cat</span>
+
+                <span class="muted"> • </span>
+                <span th:text="${voyage.vehicule.vehiculeModele != null ? (voyage.vehicule.vehiculeModele.marque + ' ' + voyage.vehicule.vehiculeModele.modele) : '-'}">Modele</span>
+              </div>
+
+              <div class="muted" style="font-size:12px;margin-top:6px">
+                Conso véhicule :
+                <b th:text="${voyage.vehicule.consommationL100km != null ? voyage.vehicule.consommationL100km + ' L/100km' : '-'}">-</b>
+                <span class="muted"> • </span>
+                Conso modèle :
+                <b th:text="${voyage.vehicule.vehiculeModele != null && voyage.vehicule.vehiculeModele.consommationL100km != null ? voyage.vehicule.vehiculeModele.consommationL100km + ' L/100km' : '-'}">-</b>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RÉSUMÉ DES PLACES -->
+        <!--<div class="card">
+          <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.7px">Places</div>
+          <div style="margin-top:10px" class="kpis">
+            <div class="kpi">
+              <div class="v" th:text="${resume != null ? resume.total : 0}">0</div>
+              <div class="t">Total</div>
+            </div>
+            <div class="kpi">
+              <div class="v" th:text="${resume != null ? resume.disponibles : 0}">0</div>
+              <div class="t">Disponibles</div>
+            </div>
+            <div class="kpi">
+              <div class="v" th:text="${resume != null ? resume.reservees : 0}">0</div>
+              <div class="t">Réservées</div>
+            </div>
+            <div class="kpi">
+              <div class="v" th:text="${resume != null ? resume.payees : 0}">0</div>
+              <div class="t">Payées</div>
+            </div>
+          </div> 
+
+          <hr/>
+
+          <div class="muted" style="font-size:12px">
+            Les billets sont générés automatiquement à la création du voyage (trigger).
+            Statuts : <b>disponible</b>, <b>reserve</b>, <b>paye</b>.
+          </div>-->
+        </div>
+
+        <!-- STATISTIQUES DE REVENU THÉORIQUE -->
+<div class="card" style="margin-top:14px">
+  <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.7px">💰 Revenus Potentiels</div>
+  
+  <div style="margin-top:10px" class="kpis">
+    <div class="kpi">
+      <div class="v" th:text="${revenuMaximumTheorique != null ? #numbers.formatDecimal(revenuMaximumTheorique, 0, 'COMMA', 0, 'POINT') + ' Ar' : '0 Ar'}">0 Ar</div>
+      <div class="t">Revenu Maximum</div>
+    </div>
+    
+    <div class="kpi">
+      <div class="v" th:text="${revenuActuel != null ? #numbers.formatDecimal(revenuActuel, 0, 'COMMA', 0, 'POINT') + ' Ar' : '0 Ar'}">0 Ar</div>
+      <div class="t">Revenu Encaissé</div>
+    </div>
+    
+    <div class="kpi">
+      <div class="v" th:text="${revenuReserve != null ? #numbers.formatDecimal(revenuReserve, 0, 'COMMA', 0, 'POINT') + ' Ar' : '0 Ar'}">0 Ar</div>
+      <div class="t">Revenu Réservé</div>
+    </div>
+    
+    <div class="kpi">
+      <div class="v" th:text="${potentielRestant != null ? #numbers.formatDecimal(potentielRestant, 0, 'COMMA', 0, 'POINT') + ' Ar' : '0 Ar'}">0 Ar</div>
+      <div class="t">Potentiel Restant</div>
+    </div>
+  </div>
+  
+  <hr/>
+  
+  <!-- Barre de progression du revenu -->
+  <div style="margin-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div class="muted" style="font-size:12px">Progression du revenu</div>
+      <div style="font-size:12px;font-weight:800" th:text="${tauxRevenu != null ? tauxRevenu + '%' : '0%'}">0%</div>
+    </div>
+    <div style="background:#e0e0e0;height:24px;border-radius:12px;overflow:hidden;position:relative">
+      <div th:style="'width:' + ${tauxRevenu != null ? tauxRevenu : '0'} + '%;background:linear-gradient(90deg, #4CAF50, #8BC34A);height:100%;transition:width 0.3s ease'"></div>
+    </div>
+  </div>
+  
+  <div class="muted" style="font-size:12px;margin-top:10px">
+    Le <b>Revenu Maximum</b> est calculé en fonction des tarifs des catégories de places du véhicule pour ce trajet.
+  </div>
+</div>
+
+      </div>
+
+      <!-- TABLE DES BILLETS -->
+      <div class="card" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+          <div>
+            <h2 class="h-title" style="font-size:20px;margin:0">Places / Billets</h2>
+            <div class="muted" style="margin-top:6px">Triées par numéro de place.</div>
+          </div>
+
+          <div class="actions">
+            <span class="badge badge-ok">🟢 disponible</span>
+            <span class="badge badge-warn">🟠 reserve</span>
+            <span class="badge badge-info">🔵 paye</span>
+          </div>
+        </div>
+
+        <table class="table" style="margin-top:10px">
+          <thead>
+          <tr>
+            <th>Place</th>
+            <th>Catégorie</th>
+            <th>Code billet</th>
+            <th>Montant</th>
+            <th>Statut</th>
+          </tr>
+          </thead>
+          <tbody>
+
+          <tr th:if="${billets == null || #lists.isEmpty(billets)}">
+            <td colspan="5" class="muted">Aucun billet trouvé pour ce voyage.</td>
+          </tr>
+
+          <tr th:each="b : ${billets}">
+            <td>
+              <b th:text="${b.place != null ? b.place.numero : '-'}">1</b>
+            </td>
+
+            <td>
+              <span th:text="${b.place != null && b.place.categorie != null ? b.place.categorie.nom : '-'}">Standard</span>
+            </td>
+
+            <td th:text="${b.codeBillet}">V1-PL1-xxxxxx</td>
+
+            <td th:text="${b.montantTotal}">90000</td>
+
+            <td>
+              <span th:if="${#strings.equalsIgnoreCase(b.statut,'disponible')}"
+                    class="badge badge-ok">🟢 disponible</span>
+
+              <span th:if="${#strings.equalsIgnoreCase(b.statut,'reserve')}"
+                    class="badge badge-warn">🟠 reserve</span>
+
+              <span th:if="${#strings.equalsIgnoreCase(b.statut,'paye')}"
+                    class="badge badge-info">🔵 paye</span>
+
+              <span th:if="${!#strings.equalsIgnoreCase(b.statut,'disponible')
+                            and !#strings.equalsIgnoreCase(b.statut,'reserve')
+                            and !#strings.equalsIgnoreCase(b.statut,'paye')}"
+                    class="badge badge-muted"
+                    th:text="${b.statut}">?</span>
+            </td>
+          </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

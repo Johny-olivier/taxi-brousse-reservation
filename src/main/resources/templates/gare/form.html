@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <title th:text="${mode == 'edit' ? 'Modifier une gare' : 'Créer une gare'}">Gare</title>
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body>
+<div th:replace="fragments/sidebar :: sidebar"></div>
+
+<div class="content">
+    <h1 th:text="${mode == 'edit' ? 'Modifier une gare' : 'Créer une gare'}">Créer une gare</h1>
+
+    <div th:if="${error}" style="padding:10px;background:#ffe6e6;border:1px solid #ffb3b3;margin:10px 0;">
+        <strong>Erreur :</strong> <span th:text="${error}"></span>
+    </div>
+
+    <form th:action="${mode == 'edit'} ? @{|/gares/${gare.id}|} : @{/gares}"
+          method="post"
+          style="display:grid;gap:12px;max-width:520px;">
+
+        <div th:if="${mode == 'edit'}">
+            <strong>ID :</strong> <span th:text="${gare.id}"></span>
+        </div>
+
+        <div>
+            <label>Nom</label><br>
+            <input type="text" name="nom" required maxlength="100" th:value="${gare.nom}">
+        </div>
+
+        <div>
+            <label>Ville</label><br>
+            <input type="text" name="ville" required maxlength="100" th:value="${gare.ville}">
+        </div>
+
+        <div>
+            <label>Adresse (optionnel)</label><br>
+            <input type="text" name="adresse" th:value="${gare.adresse}">
+        </div>
+
+        <div th:if="${mode == 'edit'}">
+            <label>Active</label><br>
+            <select name="active">
+                <option th:value="true" th:selected="${gare.active}">Oui</option>
+                <option th:value="false" th:selected="${!gare.active}">Non</option>
+            </select>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+            <button type="submit" th:text="${mode == 'edit'} ? 'Mettre à jour' : 'Enregistrer'">Enregistrer</button>
+            <a th:href="@{/gares}">Retour</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

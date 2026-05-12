@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Voyages</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('voyages_list')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">Voyages</h1>
+          <div class="h-sub">Filtre par trajet et période + chiffre d’affaires encaissé</div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" th:href="@{/voyages/form}">➕ Nouveau voyage</a>
+        </div>
+      </div>
+
+      <!-- FILTRES -->
+      <div class="card">
+        <form method="get" th:action="@{/voyages}">
+          <div class="form-row">
+            <div class="field">
+              <label>Trajet</label>
+              <select class="input" name="trajetId">
+                <option value="" th:selected="${trajetId == null}">Tous</option>
+                <option th:each="t : ${trajets}"
+                        th:value="${t.id}"
+                        th:selected="${trajetId != null and t.id == trajetId}"
+                        th:text="${t.gareDepart.nom + ' → ' + t.gareArrivee.nom}">
+                </option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Date début</label>
+              <input class="input" type="datetime-local" name="dateDebut"
+                     th:value="${dateDebutValue != null ? #temporals.format(dateDebutValue, 'yyyy-MM-dd''T''HH:mm') : ''}">
+            </div>
+
+            <div class="field">
+              <label>Date fin</label>
+              <input class="input" type="datetime-local" name="dateFin"
+                     th:value="${dateFinValue != null ? #temporals.format(dateFinValue, 'yyyy-MM-dd''T''HH:mm') : ''}">
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:12px">
+            <button class="btn btn-primary" type="submit">🔎 Filtrer</button>
+            <a class="btn" th:href="@{/voyages}">♻️ Réinitialiser</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- RESUME -->
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+          <div class="kpi">
+            <div class="kpi-label">Voyages</div>
+            <div class="kpi-value" th:text="${nbVoyages}">0</div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-label">CA encaissé</div>
+            <div class="kpi-value" th:text="${#numbers.formatDecimal(ca, 0, 'POINT', 0, 'NONE')} + ' Ar'">0 Ar</div>
+          </div>
+
+          <div class="muted">
+            CA = somme des paiements enregistrés (Option A).
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="card" style="margin-top:12px">
+        <table class="table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date départ</th>
+            <th>Trajet</th>
+            <th>Chauffeur</th>
+            <th>Véhicule</th>
+            <th>Statut</th>
+            <th style="width:220px">Actions</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr th:if="${voyages == null || #lists.isEmpty(voyages)}">
+            <td colspan="7" class="muted">Aucun voyage trouvé.</td>
+          </tr>
+
+          <tr th:each="v : ${voyages}">
+            <td th:text="${v.id}">1</td>
+            <td th:text="${v.dateDepart != null ? #temporals.format(v.dateDepart, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+            <td th:text="${v.trajet.gareDepart.nom + ' → ' + v.trajet.gareArrivee.nom}">Tana → Tamatave</td>
+            <td th:text="${v.chauffeur.nom + ' ' + v.chauffeur.prenom}">Rakoto Jean</td>
+            <td th:text="${v.vehicule.immatriculation}">1234TAA</td>
+            <td th:text="${v.voyageStatut.libelle}">planifie</td>
+            <td>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="btn" th:href="@{/voyages/{id}/edit(id=${v.id})}">✏️ Modifier</a>
+                <a class="btn" th:href="@{/voyages/{id}(id=${v.id})}">👁️ Détail</a>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <title>Gares</title>
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+</head>
+<body>
+<div th:replace="fragments/sidebar :: sidebar"></div>
+
+<div class="content">
+    <h1>Liste des gares</h1>
+
+    <div style="display:flex; gap:12px; align-items:center; margin:12px 0;">
+        <a th:href="@{/gares/form}">+ Nouvelle gare</a>
+
+        <form th:action="@{/gares}" method="get" style="margin-left:auto;">
+            <label style="display:flex; gap:8px; align-items:center;">
+                <input type="checkbox" name="actives" value="true" th:checked="${actives}">
+                Afficher seulement les gares actives
+            </label>
+            <button type="submit" style="margin-left:10px;">Filtrer</button>
+        </form>
+    </div>
+
+    <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:1000px;">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Ville</th>
+            <th>Adresse</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="g : ${gares}">
+            <td th:text="${g.id}"></td>
+            <td th:text="${g.nom}"></td>
+            <td th:text="${g.ville}"></td>
+            <td th:text="${g.adresse}"></td>
+            <td th:text="${g.active ? 'Oui' : 'Non'}"></td>
+            <td style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a th:href="@{|/gares/${g.id}/edit|}">Modifier</a>
+
+                <form th:if="${g.active}" th:action="@{|/gares/${g.id}/desactiver|}" method="post" class="inline-form">
+                    <button type="submit">Désactiver</button>
+                </form>
+
+                <form th:if="${!g.active}" th:action="@{|/gares/${g.id}/activer|}" method="post" class="inline-form">
+                    <button type="submit">Activer</button>
+                </form>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(gares)}">
+            <td colspan="6">Aucune gare.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

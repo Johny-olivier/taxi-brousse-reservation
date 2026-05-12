@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Véhicules - Ajout</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('vehicules_create')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title">Ajouter un véhicule</h1>
+          <div class="h-sub">Créer une fiche véhicule</div>
+        </div>
+        <a class="btn" th:href="@{/vehicules}">← Retour</a>
+      </div>
+
+      <div class="card">
+
+        <div th:if="${error}" class="error" th:text="${error}">Erreur</div>
+
+        <form th:action="@{/vehicules}" method="post">
+
+          <div class="form-row">
+            <div class="field">
+              <label>Immatriculation</label>
+              <input class="input" type="text" name="immatriculation"
+                     th:value="${immatriculation}" required placeholder="Ex: 1234 TAA">
+            </div>
+
+            <div class="field">
+              <label>Consommation (L/100km)</label>
+              <input class="input" type="number" step="0.01" name="consommationL100km"
+                     th:value="${consommationL100km}" placeholder="Optionnel">
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:12px">
+            <div class="field">
+              <label>Catégorie</label>
+              <select name="idCategorie" required>
+                <option value="" disabled th:selected="${idCategorieSelected == null}">-- Choisir --</option>
+                <option th:each="c : ${categories}"
+                        th:value="${c.id}"
+                        th:text="${c.nom + ' (' + c.code + ')'}"
+                        th:selected="${idCategorieSelected != null and c.id == idCategorieSelected}">
+                </option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Modèle</label>
+              <select name="idVehiculeModele" required>
+                <option value="" disabled th:selected="${idVehiculeModeleSelected == null}">-- Choisir --</option>
+                <option th:each="m : ${modeles}"
+                        th:value="${m.id}"
+                        th:text="${m.marque + ' ' + m.modele}"
+                        th:selected="${idVehiculeModeleSelected != null and m.id == idVehiculeModeleSelected}">
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:14px">
+            <button class="btn btn-primary" type="submit">✅ Enregistrer</button>
+            <a class="btn" th:href="@{/vehicules}">Annuler</a>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

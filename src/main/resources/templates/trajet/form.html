@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${mode == 'edit' ? 'Modifier trajet' : 'Créer trajet'}">Trajet</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('trajets_form')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title" th:text="${mode == 'edit' ? 'Modifier trajet' : 'Créer un trajet'}">Créer un trajet</h1>
+          <div class="h-sub">Choisis les gares, puis indique distance et durée estimée</div>
+        </div>
+        <div class="actions">
+          <a class="btn" th:href="@{/trajets}">← Retour</a>
+        </div>
+      </div>
+
+      <div class="alert alert-error" th:if="${error}">
+        <b>Erreur :</b> <span th:text="${error}">message</span>
+      </div>
+
+      <div class="card">
+        <form th:action="${mode == 'edit'} ? @{/trajets/{id}(id=${trajet.id})} : @{/trajets}"
+              method="post">
+
+          <div class="form-row">
+            <div class="field">
+              <label>Gare de départ</label>
+              <select class="input" name="idGareDepart" required>
+                <option value="" disabled th:selected="${idGareDepartSelected == null}">-- choisir --</option>
+                <option th:each="g : ${gares}"
+                        th:value="${g.id}"
+                        th:text="${g.nom}"
+                        th:selected="${idGareDepartSelected != null and g.id == idGareDepartSelected}">
+                  Gare
+                </option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Gare d'arrivée</label>
+              <select class="input" name="idGareArrivee" required>
+                <option value="" disabled th:selected="${idGareArriveeSelected == null}">-- choisir --</option>
+                <option th:each="g : ${gares}"
+                        th:value="${g.id}"
+                        th:text="${g.nom}"
+                        th:selected="${idGareArriveeSelected != null and g.id == idGareArriveeSelected}">
+                  Gare
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Distance (km)</label>
+              <input class="input"
+                     type="number" step="0.01" min="0"
+                     name="distanceKm"
+                     th:value="${trajet.distanceKm}"
+                     required/>
+            </div>
+
+            <div class="field">
+              <label>Durée estimée (minutes)</label>
+              <input class="input"
+                     type="number" step="0.01" min="0"
+                     name="dureeEstimeeMinutes"
+                     th:value="${trajet.dureeEstimeeMinutes}"
+                     required/>
+            </div>
+          </div>
+
+          <div class="form-row" th:if="${mode == 'edit'}">
+            <div class="field" style="max-width:280px">
+              <label>Actif</label>
+              <label style="display:flex;gap:10px;align-items:center">
+                <input type="checkbox" name="active" th:checked="${trajet.active}">
+                <span>Trajet actif</span>
+              </label>
+              <div class="muted" style="margin-top:6px">
+                Active/désactive l’utilisation de ce trajet.
+              </div>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:14px">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${mode == 'edit' ? '✅ Enregistrer' : '➕ Créer'}">
+              Créer
+            </button>
+
+            <a class="btn" th:href="@{/trajets}">Annuler</a>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

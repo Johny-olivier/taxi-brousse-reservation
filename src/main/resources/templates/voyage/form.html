@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${mode == 'edit' ? 'Modifier voyage' : 'Créer voyage'}">Voyage</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<div class="app">
+  <aside th:replace="~{fragments/sidebar :: sidebar('voyages_form')}"></aside>
+
+  <main class="content">
+    <div class="page">
+
+      <div class="header">
+        <div>
+          <h1 class="h-title" th:text="${mode == 'edit' ? 'Modifier un voyage' : 'Créer un voyage'}">Créer</h1>
+          <div class="h-sub">Planification : chauffeur, véhicule, trajet, statut</div>
+        </div>
+        <div class="actions">
+          <a class="btn" th:href="@{/voyages}">← Retour</a>
+        </div>
+      </div>
+
+      <div class="alert alert-error" th:if="${error}">
+        <b>Erreur :</b> <span th:text="${error}">message</span>
+      </div>
+
+      <div class="alert" th:if="${dejaParti}">
+        ⚠️ Ce voyage est déjà parti : seules certaines modifications peuvent être bloquées selon ta logique.
+      </div>
+
+      <div class="card">
+        <form th:action="${mode == 'edit'} ? @{/voyages/{id}(id=${voyage.id})} : @{/voyages}"
+              method="post">
+
+          <div class="form-row">
+            <div class="field">
+              <label>Date départ</label>
+              <input class="input" type="datetime-local" name="dateDepart"
+                     th:value="${voyage.dateDepart != null ? #temporals.format(voyage.dateDepart, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                     required>
+            </div>
+
+            <div class="field">
+              <label>Statut</label>
+              <select class="input" name="idVoyageStatut" required>
+                <option th:each="s : ${statuts}"
+                        th:value="${s.id}"
+                        th:selected="${voyage.voyageStatut != null and s.id == voyage.voyageStatut.id}"
+                        th:text="${s.libelle}">
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Chauffeur</label>
+              <select class="input" name="idChauffeur" required>
+                <option th:each="c : ${chauffeurs}"
+                        th:value="${c.id}"
+                        th:selected="${voyage.chauffeur != null and c.id == voyage.chauffeur.id}"
+                        th:text="${c.nom + ' ' + c.prenom + ' (' + c.telephone + ')'}">
+                </option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Véhicule</label>
+              <select class="input" name="idVehicule" required>
+                <option th:each="v : ${vehicules}"
+                        th:value="${v.id}"
+                        th:selected="${voyage.vehicule != null and v.id == voyage.vehicule.id}"
+                        th:text="${v.immatriculation}">
+                </option>
+              </select>
+              <div class="muted" style="margin-top:6px">
+                (liste = véhicules disponibles + véhicule courant si édition)
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Trajet</label>
+              <select class="input" name="idTrajet" required>
+                <option th:each="t : ${trajets}"
+                        th:value="${t.id}"
+                        th:selected="${voyage.trajet != null and t.id == voyage.trajet.id}"
+                        th:text="${t.gareDepart.nom + ' → ' + t.gareArrivee.nom}">
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top:14px">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${mode == 'edit' ? '✅ Enregistrer' : '➕ Créer'}">Créer</button>
+            <a class="btn" th:href="@{/voyages}">Annuler</a>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>
